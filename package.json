@@ -1,0 +1,13 @@
+{
+  "name": "fluxwerk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ein eigenstaendiges Physik-Kettenreaktionsspiel fuer den Browser.",
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "check": "node --check src/levels.js && node --check src/game.js && node --check tools/browser-test.mjs && node --check tools/physics-test.mjs && node tools/smoke-test.mjs && node tools/physics-test.mjs",
+    "smoke": "node tools/smoke-test.mjs",
+    "browser-test": "node tools/browser-test.mjs"
+  }
+}

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#08131b" />
+    <meta name="description" content="FLUXWERK – das eigenständige Physik-Kettenreaktionsspiel im Browser." />
+    <title>FLUXWERK – Baue. Starte. Staune.</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='10' y='10' width='44' height='44' rx='12' transform='rotate(45 32 32)' fill='%230d2730' stroke='%2343e6d0'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%2343e6d0'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-a" aria-hidden="true"></div>
+    <div class="ambient ambient-b" aria-hidden="true"></div>
+
+    <div id="app" class="app-shell">
+      <header class="topbar">
+        <button id="brandButton" class="brand" type="button" aria-label="Startseite öffnen">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-copy"><strong>FLUXWERK</strong><small>Labor für Kettenreaktionen</small></span>
+        </button>
+
+        <nav id="levelRail" class="level-rail" aria-label="Levelauswahl"></nav>
+
+        <div class="top-actions">
+          <button id="helpButton" class="icon-button" type="button" aria-label="Hilfe öffnen" title="Hilfe">
+            <span aria-hidden="true">?</span>
+          </button>
+          <button id="audioButton" class="icon-button" type="button" aria-label="Ton ausschalten" title="Ton an/aus">
+            <span id="audioIcon" aria-hidden="true">♪</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workbench">
+        <aside class="mission-card" aria-labelledby="missionTitle">
+          <div class="eyebrow">AKTUELLER AUFTRAG</div>
+          <div class="mission-number" id="missionNumber">01</div>
+          <h1 id="missionTitle">Der erste Funke</h1>
+          <p id="missionSubtitle" class="mission-subtitle"></p>
+
+          <div class="mission-rule"></div>
+          <p id="missionBrief" class="mission-brief"></p>
+
+          <dl class="mission-stats">
+            <div><dt>Teile-Par</dt><dd id="parValue">3</dd></div>
+            <div><dt>Zeit-Par</dt><dd id="timeParValue">12 s</dd></div>
+            <div><dt>Bestwert</dt><dd id="bestValue">—</dd></div>
+          </dl>
+
+          <div class="star-goals" aria-label="Sternziele">
+            <div><span class="star" aria-hidden="true">★</span><p>Ziel erreichen</p></div>
+            <div><span class="star" aria-hidden="true">★</span><p>Teile-Par halten</p></div>
+            <div><span class="star" aria-hidden="true">★</span><p>Zeit-Par schlagen</p></div>
+          </div>
+
+          <button id="hintButton" class="text-button hint-button" type="button">
+            <span aria-hidden="true">✦</span> Hinweis anfordern
+          </button>
+        </aside>
+
+        <section class="stage-column" aria-label="Spielfeld und Maschinensteuerung">
+          <div class="stage-meta">
+            <div id="phaseBadge" class="phase-badge"><span></span> BAUPHASE</div>
+            <div class="run-readout">
+              <span>LAUFZEIT</span>
+              <strong id="timerValue">00:00.0</strong>
+            </div>
+            <div class="run-readout">
+              <span>VERBAUT</span>
+              <strong id="usedValue">0</strong>
+            </div>
+          </div>
+
+          <div id="canvasFrame" class="canvas-frame">
+            <canvas id="gameCanvas" width="960" height="600" tabindex="0" aria-label="FLUXWERK Spielfeld. Wähle rechts ein Bauteil und platziere es hier." aria-describedby="boardDescription"></canvas>
+            <p id="boardDescription" class="sr-only"></p>
+            <div class="canvas-sheen" aria-hidden="true"></div>
+            <div id="stageMessage" class="stage-message" role="status" aria-live="polite"></div>
+            <div id="coachmark" class="coachmark" hidden>
+              <span id="coachStep">1</span>
+              <p id="coachText"></p>
+            </div>
+          </div>
+
+          <div class="machine-controls">
+            <div class="control-group edit-controls">
+              <button id="undoButton" class="control-button" type="button" title="Rückgängig (Strg+Z)">
+                <span aria-hidden="true">↶</span><small>Zurück</small>
+              </button>
+              <button id="clearButton" class="control-button" type="button" title="Alle eigenen Teile entfernen">
+                <span aria-hidden="true">⌫</span><small>Leeren</small>
+              </button>
+            </div>
+
+            <button id="runButton" class="run-button" type="button">
+              <span class="run-symbol" aria-hidden="true">▶</span>
+              <span><strong>MASCHINE STARTEN</strong><small>Leertaste</small></span>
+            </button>
+
+            <div class="control-group run-controls">
+              <button id="resetButton" class="control-button" type="button" title="Versuch zurücksetzen">
+                <span aria-hidden="true">↺</span><small>Reset</small>
+              </button>
+              <button id="speedButton" class="control-button speed-button" type="button" title="Simulationsgeschwindigkeit">
+                <span id="speedLabel">1×</span><small>Tempo</small>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="toolbox" aria-labelledby="toolboxTitle">
+          <div class="toolbox-heading">
+            <div><span class="eyebrow">TEILEMAGAZIN</span><h2 id="toolboxTitle">Bauteile</h2></div>
+            <span id="inventoryTotal" class="inventory-total">0 verfügbar</span>
+          </div>
+          <p class="toolbox-help">Teil wählen, im Feld platzieren und mit <kbd>Q</kbd> / <kbd>E</kbd> drehen.</p>
+          <div id="partsList" class="parts-list"></div>
+
+          <div class="selection-panel" id="selectionPanel">
+            <div class="selection-icon" id="selectionIcon" aria-hidden="true">⌁</div>
+            <div>
+              <span>AUSWAHL</span>
+              <strong id="selectionName">Kein Teil gewählt</strong>
+              <small id="selectionHint">Wähle ein Teil aus dem Magazin.</small>
+            </div>
+          </div>
+
+          <div class="toolbox-actions">
+            <button id="rotateLeftButton" type="button" class="mini-action" aria-label="Auswahl gegen den Uhrzeigersinn drehen">↶ <span>Drehen</span></button>
+            <button id="rotateRightButton" type="button" class="mini-action" aria-label="Auswahl im Uhrzeigersinn drehen">↷ <span>Drehen</span></button>
+            <button id="deleteButton" type="button" class="mini-action danger" aria-label="Ausgewähltes Teil entfernen">× <span>Entfernen</span></button>
+          </div>
+        </aside>
+      </main>
+
+      <footer class="statusbar">
+        <div><span class="status-light"></span><span id="statusText">Labor bereit</span></div>
+        <div class="shortcuts"><span><kbd>Q</kbd><kbd>E</kbd> drehen</span><span><kbd>Entf</kbd> entfernen</span><span><kbd>Leertaste</kbd> Start/Pause</span></div>
+        <div id="saveStatus">Fortschritt lokal gespeichert</div>
+      </footer>
+    </div>
+
+    <dialog id="welcomeDialog" class="modal welcome-modal" aria-labelledby="welcomeTitle">
+      <div class="modal-glow" aria-hidden="true"></div>
+      <div class="welcome-visual" aria-hidden="true">
+        <div class="orbit orbit-one"><i></i></div>
+        <div class="orbit orbit-two"><i></i></div>
+        <div class="flux-core"><span></span></div>
+      </div>
+      <div class="modal-content">
+        <span class="eyebrow">DAS LABOR ÖFFNET</span>
+        <h2 id="welcomeTitle">FLUX<span>WERK</span></h2>
+        <p class="welcome-lead">Baue unmögliche Maschinen.<br />Löse mögliche Probleme.</p>
+        <p>Lenke den Fluxkern mit wenigen Bauteilen in die Zielbuchse. Es gibt nicht nur eine richtige Lösung – Experimentieren gehört zum Plan.</p>
+        <button id="startGameButton" class="modal-primary" type="button">LABOR BETRETEN <span aria-hidden="true">→</span></button>
+        <button id="continueButton" class="modal-secondary" type="button" hidden>FORTSCHRITT FORTSETZEN</button>
+      </div>
+    </dialog>
+
+    <dialog id="completeDialog" class="modal complete-modal" aria-labelledby="completeTitle">
+      <div class="complete-burst" aria-hidden="true"></div>
+      <div class="modal-content centered">
+        <span class="eyebrow">REAKTION STABIL</span>
+        <h2 id="completeTitle">Auftrag erfüllt!</h2>
+        <div id="completeStars" class="complete-stars" aria-label="Erreichte Sterne"></div>
+        <div class="score-card">
+          <div><span>Zeit</span><strong id="completeTime">0:00.0</strong></div>
+          <div><span>Teile</span><strong id="completeParts">0 / 0</strong></div>
+          <div><span>Punkte</span><strong id="completeScore">0</strong></div>
+        </div>
+        <p id="completeCopy"></p>
+        <button id="nextLevelButton" class="modal-primary" type="button">NÄCHSTER AUFTRAG <span aria-hidden="true">→</span></button>
+        <button id="replayButton" class="modal-secondary" type="button">NOCH EINMAL</button>
+      </div>
+    </dialog>
+
+    <dialog id="helpDialog" class="modal help-modal" aria-labelledby="helpTitle">
+      <form method="dialog">
+        <button class="dialog-close" value="close" aria-label="Hilfe schließen">×</button>
+      </form>
+      <div class="modal-content">
+        <span class="eyebrow">WERKSTATTHANDBUCH</span>
+        <h2 id="helpTitle">So läuft die Maschine</h2>
+        <div class="help-grid">
+          <article><span>01</span><div><h3>Bauen</h3><p>Wähle ein Teil, platziere es im Feld und ziehe es an die richtige Stelle.</p></div></article>
+          <article><span>02</span><div><h3>Ausrichten</h3><p>Drehe die Auswahl mit Q/E, dem Mausrad oder den Pfeiltasten am Magazin.</p></div></article>
+          <article><span>03</span><div><h3>Starten</h3><p>Lass die Physik laufen. Reset bringt den Kern zurück, ohne deinen Bauplan zu löschen.</p></div></article>
+          <article><span>04</span><div><h3>Verfeinern</h3><p>Fehlversuche kosten nichts. Für drei Sterne zählen Teilezahl und Laufzeit.</p></div></article>
+        </div>
+        <p class="help-note"><strong>Tipp:</strong> Cyanfarbene gestrichelte Flächen zeigen Kraftfelder. Magnete wirken nur auf metallische Kerne.</p>
+      </div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="srStatus" class="sr-only" aria-live="assertive"></div>
+
+    <script type="module" src="src/game.js"></script>
+  </body>
+</html>
